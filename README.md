@@ -62,15 +62,16 @@ flowchart LR
 
 ## Making more training examples
 
-To give the model more shapes to learn from, we also explore **shape-based data synthesis**. Filament shapes from CHASE masks are rotated, reflected, and resized, then placed on a clean solar background. Darkening and edge characteristics measured from GONG training observations guide their appearance, preserving the background texture. The inserted shapes provide the matching instance masks automatically.
+We make new training pairs in two ways. Both use the same full-disk GONG background from Learmonth, observed on 18 June 2020 at 23:59:30 UTC. We chose it because a Prairie View observing log reported no disk filaments earlier that day. Each inserted outline supplies its own instance mask. [Original GONG frame](https://gong2.nso.edu/HA/hag/202006/20200618/20200618235930Lh.jpg)
+
+1. **Copy a filament from GONG.** We crop an annotated filament together with its grayscale pixels, rotate and resize the pair, and blend the cutout into a new disk location. The filament carries its observed internal texture with it. The resulting 462 images contain 3,427 labeled instances in total. Ten images show the background alone.
+2. **Borrow a shape from CHASE.** A connected region in a CHASE filament mask supplies the outline. To give it a GONG appearance, we use 2,993 filament profiles measured in GONG training images. The renderer picks a profile consistent with the insertion site's brightness, distance from disk center, and object area. It darkens the existing texture more strongly near the filament core and more gently toward its edge. Three separate shapes per frame yielded 616 composites and 1,848 instance masks.
 
 ![Four steps of shape-based synthesis: background, donor shapes, rendered dark filaments, and colored instance labels.](docs/assets/readme/synthesis_demo.jpg)
 
-*A rendering illustration of the synthesis method, using public CHASE shapes and a procedural background. Colors in the last panel show the automatically generated labels. [Image sources and reproduction](docs/assets/readme/README.md).*
+*The four panels show a procedural solar disk, donor outlines from CHASE, the dark filaments rendered inside those outlines, and the resulting instance labels. [Figure inputs and reproduction](docs/assets/readme/README.md).*
 
-The CHASE-shape experiment creates three non-overlapping insertions per image. Real observations and synthetic examples are mixed during training; validation and test images are kept out of the synthesis ingredients.
-
-[Synthesis method and training recipe →](docs/CHASE_SHAPE_T4_TRAINING.md)
+Both methods generate examples for training. At inference, the pipeline takes a GONG image as its only input. [Synthesis methods, sources, and code](docs/SYNTHETIC_DATA_METHODS.md) · [CHASE-shape training recipe](docs/CHASE_SHAPE_T4_TRAINING.md)
 
 ## Evaluation
 
@@ -91,16 +92,24 @@ $$
 - **FP:** false detections
 - **FN:** missed filaments
 
-| Method | Validation PQ ↑ |
+The fixed development set contains 91 GONG images with 708 reference instances across 101 annotator–image pairs. We used this set to select checkpoints and decoding settings.
+
+| Method on the fixed development set | PQ ↑ |
 |---|---:|
-| ConvNeXt-Tiny U-Net | 0.4294 |
+| ConvNeXt-Tiny U-Net with 20% GONG copy-paste sampling (epoch 84, threshold 0.50) | 0.429419 |
+| U-Net with 50% CHASE-shape sampling (epoch 82, threshold 0.50) | 0.431117 |
+| Same CHASE-shape U-Net at its selected threshold of 0.35 | 0.431339 |
 | U-Net + context block | 0.4332 |
-| U-Net + CHASE-shape synthesis | 0.4313 |
 | U-Net with GONG / SWEFil / CHASE-shape training | 0.4109 |
 | Mixed-data U-Net + 4-view TTA | 0.4207 |
-| **YOLO26s-seg + U-Net ensemble** | **0.4726** |
+| YOLO26s-seg + U-Net, original ensemble rerun (multi-threshold fusion) | 0.4719 |
+| **YOLO26s-seg + U-Net, original GONG + GONG copy-paste + CHASE shapes (threshold 0.50)** | **0.4819** |
 
-*Validation scores are measured on the fixed 91-image development set.*
+At the common U-Net threshold of 0.50 and minimum area of 300 pixels, the CHASE-shape run produced **6.65% fewer false positives** and **3.04% more misses** than the GONG copy-paste run. Mean IoU for matched filaments was nearly unchanged. The ensemble gained **0.0100 PQ** in the reported comparison. Its training and decoding settings also differed, which limits how much of that gain can be attributed to synthesis alone.
+
+Early YOLO runs used their own internal evaluation. Adding GONG cutouts raised PQ from **0.39 to 0.43**, recorded to two decimal places. In a separate experiment on the fixed 91 images, continuing both GONG-trained branches on CHASE observations alone reduced PQ from **0.471930 to 0.106709** under the original fusion settings.
+
+The frozen competition baseline recorded **0.472593** on development data when selected and **0.39** on the Kaggle public leaderboard. [Competition results](docs/TECHNICAL_GUIDE.md#recorded-results)
 
 ## Explore the project
 
@@ -108,6 +117,7 @@ $$
 |---|---|
 | Follow preprocessing, mask fusion, and submission generation | [Pipeline walkthrough](docs/CURRENT_PIPELINE.md) |
 | Understand U-Net and the context method | [Model architecture](docs/MODEL_ARCHITECTURE.md) |
+| Build GONG cutouts or render CHASE shapes on a GONG disk | [Synthetic training data](docs/SYNTHETIC_DATA_METHODS.md) |
 | Explore training with GONG, SWEFil, and synthetic examples | [Mixed-data training](docs/SWEFIL_RETRAINING_PLAN.md) |
 | Check image credits and reproduce the figures | [Figure sources](docs/assets/readme/README.md) |
 

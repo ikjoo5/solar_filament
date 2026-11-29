@@ -11,6 +11,7 @@ This guide collects the detailed scores, Colab entry points, setup commands and 
 | Own-model baseline public LB | **0.39** | Displayed score confirmed by the user's actual submission |
 | Fixed-validation PQ when selected | **0.472593** | Result on a repeatedly used development validation set |
 | Original ensemble PQ in the CHASE comparison | **0.471930** | Control recomputed in that comparison run |
+| Ensemble trained with GONG and both synthetic sources | **0.4819** | Same 91 development frames, reported at threshold 0.50. [Synthesis methods](SYNTHETIC_DATA_METHODS.md) |
 | Hybrid CSV with public predictions added/replaced: public LB | **0.45** | Separate from performance generated independently by the own model |
 | External public CSV: public LB | **0.55** | Reference predictions, not test ground truth |
 

@@ -8,9 +8,11 @@ This is the current guide to the repository. The status distinctions below take 
 
 - The pipeline combines the original YOLO26s-seg model with the native `best84` model.
 - The native model uses a **ConvNeXt-Tiny encoder + U-Net decoder** and outputs foreground and spine channels. The frozen final combination recipe uses the foreground map.
-- The highest validation PQ of 0.472593 was obtained on a development validation set used repeatedly. The user-confirmed public LB score of the actual own-model submission is **0.39**.
+- This submission baseline reached PQ 0.472593 when selected on the fixed development set. Its public competition score was **0.39**.
 - Rerunning the same original ensemble as a control in the CHASE comparison produced PQ 0.471930. This is a separate measurement from the historical best value.
 - The own-model submission with R1 boundary restoration also had a displayed public LB score of **0.39**. R1 is not recorded as a verified improvement over the baseline.
+
+In the synthesis study, the YOLO + U-Net ensemble trained with GONG observations, GONG cutouts, and CHASE shapes reached development PQ **0.4819** at threshold 0.50. The manuscript compares this result with the original ensemble rerun on the same 91 frames, reported as **0.4719** with multi-threshold fusion. [Synthetic training data](SYNTHETIC_DATA_METHODS.md)
 
 ```mermaid
 flowchart TD

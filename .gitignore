@@ -69,6 +69,7 @@ docs/evidence/
 # Historical generated cells can contain compressed predictions and splits.
 # Publish the readable GitHub entry point, not those data-bearing bundles.
 notebooks/*
+!notebooks/SolarFilament_GONG_CopyPaste_v2.ipynb
 !notebooks/SolarFilament_GitHub_Colab.ipynb
 !notebooks/SolarFilament_CHASE_Shape_T4.ipynb
 !notebooks/SolarFilament_CHASE_Cache_Backup.ipynb
